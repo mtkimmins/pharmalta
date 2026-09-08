@@ -7,6 +7,7 @@ Alberta pharmacist tools and links made by Albertan pharmacists.
 * Legal requirements
 * Verbal narcs (Ontario)
 * RX checklist
+* Date calculator (interval calcs)
 ### Clinical
 * Pediatric oral analgesic calculator
 * NRT calculator
