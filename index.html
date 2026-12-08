@@ -1,0 +1,426 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
+<meta name="description" content="PharmAlta — clinical and technical tools made and used by Albertan pharmacists.">
+<link rel="icon" href="data:,">
+<title>PharmAlta — Alberta pharmacist tools</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;600;700;800&family=IBM+Plex+Mono:wght@500;600&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#f4f6f3; --surface:#ffffff; --surface-2:#e9efe9;
+    --ink:#14231d; --muted:#5a6b62; --line:#d7dfd8;
+    --pine:#0e3b2e; --pine-ink:#eaf4ee; --accent:#c47b12; --accent-soft:#fbf0dc;
+    --live:#14714a; --live-bg:#e2f2e8;
+    --progress:#9a6206; --progress-bg:#fbf0dc;
+    --planned:#51606e; --planned-bg:#e8edf1;
+    --shadow:0 1px 2px rgba(20,35,29,.05),0 10px 28px -18px rgba(20,35,29,.35);
+  }
+  @media (prefers-color-scheme:dark){
+    :root{
+      --bg:#0d1512; --surface:#16211c; --surface-2:#1c2a23;
+      --ink:#e8f0ea; --muted:#9db0a4; --line:#2a3a32;
+      --pine:#123f31; --pine-ink:#eaf4ee; --accent:#e8a33d; --accent-soft:#33270f;
+      --live:#5fd39a; --live-bg:#143527;
+      --progress:#eec27a; --progress-bg:#33270f;
+      --planned:#a9bcc9; --planned-bg:#22303a;
+      --shadow:0 1px 2px rgba(0,0,0,.3),0 10px 28px -18px rgba(0,0,0,.7);
+    }
+  }
+  *{box-sizing:border-box}
+  html{scroll-behavior:smooth}
+  @media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}*{transition:none!important}}
+  body{
+    margin:0;background:var(--bg);color:var(--ink);
+    font-family:"Archivo",system-ui,-apple-system,"Segoe UI",sans-serif;
+    line-height:1.5;-webkit-font-smoothing:antialiased;
+    padding-bottom:max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px));
+  }
+  a{color:inherit}
+  button,input{font:inherit}
+  button{min-height:40px;cursor:pointer}
+  .wrap{max-width:1120px;margin:0 auto;padding:0 20px}
+
+  /* Header */
+  header{border-bottom:1px solid var(--line)}
+  .bar{display:flex;align-items:center;justify-content:space-between;gap:16px;padding-top:14px;padding-bottom:14px}
+  .wordmark{display:flex;align-items:center;gap:10px;text-decoration:none;font-weight:800;font-size:1.25rem;letter-spacing:-.02em;min-height:40px}
+  .mark{
+    width:34px;height:34px;flex:0 0 34px;border-radius:9px;background:var(--pine);color:var(--pine-ink);
+    display:grid;place-items:center;font-size:1.05rem;font-weight:800;
+  }
+  .wordmark span em{font-style:normal;color:var(--accent)}
+  nav{display:flex;gap:4px;flex-wrap:wrap;justify-content:flex-end}
+  nav a{
+    text-decoration:none;color:var(--muted);font-weight:600;font-size:.92rem;
+    padding:9px 12px;border-radius:8px;display:inline-flex;align-items:center;min-height:40px;
+  }
+  nav a:hover{color:var(--ink);background:var(--surface-2)}
+
+  /* Hero */
+  .hero{padding:52px 0 34px;display:grid;grid-template-columns:1.5fr 1fr;gap:36px;align-items:end}
+  .hero h1{margin:0 0 14px;font-size:clamp(2.1rem,5.4vw,3.5rem);line-height:1.04;letter-spacing:-.03em;font-weight:800;max-width:14ch}
+  .hero h1 .hl{color:var(--accent)}
+  .hero p.lede{margin:0;color:var(--muted);font-size:1.08rem;max-width:52ch}
+  .counts{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+  .count{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:16px 14px;box-shadow:var(--shadow)}
+  .count b{display:block;font-size:1.9rem;line-height:1;letter-spacing:-.02em}
+  .count span{color:var(--muted);font-size:.85rem;font-weight:600}
+  .count.live b{color:var(--live)} .count.progress b{color:var(--progress)} .count.planned b{color:var(--planned)}
+
+  /* Filter bar */
+  .toolbar{
+    position:sticky;top:0;z-index:10;background:var(--bg);
+    padding:14px 0 12px;border-bottom:1px solid var(--line);
+  }
+  .toolbar-row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+  .search{flex:1 1 260px;position:relative}
+  .search svg{position:absolute;left:13px;top:50%;transform:translateY(-50%);color:var(--muted);pointer-events:none}
+  .search input{
+    width:100%;min-height:46px;border:1px solid var(--line);border-radius:12px;
+    background:var(--surface);color:var(--ink);padding:10px 40px 10px 40px;font-size:1rem;outline:none;
+  }
+  .search input:focus{border-color:var(--accent);box-shadow:0 0 0 3px var(--accent-soft)}
+  .search button{
+    position:absolute;right:4px;top:50%;transform:translateY(-50%);
+    width:38px;height:38px;min-height:38px;border:0;border-radius:9px;background:transparent;color:var(--muted);
+    font-size:1.1rem;line-height:1;display:none;
+  }
+  .search.has-text button{display:block}
+  .seg{display:flex;background:var(--surface-2);border:1px solid var(--line);border-radius:12px;padding:3px;gap:2px;flex-wrap:wrap}
+  .seg button{
+    border:0;background:transparent;color:var(--muted);font-weight:700;font-size:.9rem;
+    padding:7px 14px;border-radius:9px;min-height:38px;
+  }
+  .seg button[aria-pressed="true"]{background:var(--surface);color:var(--ink);box-shadow:var(--shadow)}
+  .result-line{margin:10px 2px 0;color:var(--muted);font-size:.9rem}
+  .result-line b{color:var(--ink)}
+
+  /* Sections + cards */
+  section{padding:34px 0 6px}
+  .sec-head{display:flex;align-items:baseline;gap:12px;flex-wrap:wrap;margin-bottom:6px}
+  .sec-head h2{margin:0;font-size:1.45rem;letter-spacing:-.02em}
+  .sec-head p{margin:0;color:var(--muted);font-size:.95rem}
+  .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(320px,1fr));gap:14px;padding:16px 0 10px}
+  .card{
+    background:var(--surface);border:1px solid var(--line);border-radius:16px;
+    padding:20px;display:flex;flex-direction:column;gap:10px;box-shadow:var(--shadow);
+  }
+  .card-top{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+  .badge{
+    font-family:"IBM Plex Mono",ui-monospace,monospace;font-size:.72rem;font-weight:600;
+    letter-spacing:.04em;text-transform:uppercase;padding:4px 9px;border-radius:999px;
+  }
+  .badge.live{background:var(--live-bg);color:var(--live)}
+  .badge.progress{background:var(--progress-bg);color:var(--progress)}
+  .badge.planned{background:var(--planned-bg);color:var(--planned)}
+  .cat{font-family:"IBM Plex Mono",ui-monospace,monospace;font-size:.72rem;font-weight:600;letter-spacing:.04em;text-transform:uppercase;color:var(--muted)}
+  .card h3{margin:0;font-size:1.18rem;line-height:1.25;letter-spacing:-.015em}
+  .card p{margin:0;color:var(--muted);font-size:.96rem;flex:1}
+  .card .note{font-size:.86rem}
+  .actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:4px}
+  .btn{
+    display:inline-flex;align-items:center;gap:7px;text-decoration:none;font-weight:700;font-size:.92rem;
+    padding:9px 15px;border-radius:10px;min-height:42px;border:1px solid var(--line);background:var(--surface);color:var(--ink);
+  }
+  .btn:hover{border-color:var(--muted)}
+  .btn.primary{background:var(--pine);border-color:var(--pine);color:var(--pine-ink)}
+  .btn.primary:hover{filter:brightness(1.12)}
+  .btn svg{flex:0 0 auto}
+  .empty{
+    display:none;border:1px dashed var(--line);border-radius:16px;padding:36px 20px;text-align:center;color:var(--muted);margin:20px 0;
+  }
+  .empty.show{display:block}
+  .empty button{
+    margin-top:12px;border:1px solid var(--line);background:var(--surface);color:var(--ink);
+    font-weight:700;border-radius:10px;padding:8px 16px;
+  }
+
+  /* Footer */
+  footer{margin-top:48px;border-top:1px solid var(--line);padding:28px 0 40px;color:var(--muted);font-size:.92rem}
+  .foot{display:grid;grid-template-columns:1.4fr 1fr;gap:28px}
+  footer h2{color:var(--ink);font-size:1.05rem;margin:0 0 8px}
+  footer p{margin:0 0 10px;max-width:58ch}
+  footer a{font-weight:700;color:var(--ink);text-underline-offset:3px}
+  .foot-links{display:flex;flex-direction:column;align-items:flex-start;gap:2px}
+  .foot-links a{display:inline-flex;align-items:center;min-height:38px;padding:4px 0}
+
+  @media (max-width:760px){
+    .hero{grid-template-columns:1fr;padding-top:36px;gap:24px}
+    .grid{grid-template-columns:1fr}
+    .foot{grid-template-columns:1fr}
+    nav a{padding:9px 8px}
+  }
+  @media (max-width:560px){
+    nav a[href^="#"]{display:none}
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="wrap bar">
+    <a class="wordmark" href="#" aria-label="PharmAlta home">
+      <span class="mark" aria-hidden="true">℞</span>
+      <span>Pharm<em>Alta</em></span>
+    </a>
+    <nav aria-label="Sections">
+      <a href="#live">Live tools</a>
+      <a href="#in-progress">In progress</a>
+      <a href="#planned">Planned</a>
+      <a href="https://github.com/mtkimmins/pharmalta" target="_blank" rel="noopener">GitHub</a>
+    </nav>
+  </div>
+</header>
+
+<main class="wrap">
+  <div class="hero">
+    <div>
+      <h1>Clinical tools made and used by <span class="hl">Albertan pharmacists.</span></h1>
+      <p class="lede">Calculators and references for the questions that come up at the counter and on the ward — built in Alberta, open on GitHub, free to use.</p>
+    </div>
+    <div class="counts" aria-label="Tool counts">
+      <div class="count live"><b id="count-live">–</b><span>Live now</span></div>
+      <div class="count progress"><b id="count-progress">–</b><span>In progress</span></div>
+      <div class="count planned"><b id="count-planned">–</b><span>Planned</span></div>
+    </div>
+  </div>
+
+  <div class="toolbar">
+    <div class="toolbar-row">
+      <div class="search" id="search-box">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.8-3.8"/></svg>
+        <input id="search" type="search" placeholder="Search tools — try “pediatric”, “cost”, “vaccine”…" aria-label="Search tools" autocomplete="off">
+        <button id="clear-search" type="button" aria-label="Clear search">×</button>
+      </div>
+      <div class="seg" role="group" aria-label="Filter by category">
+        <button type="button" data-cat="all" aria-pressed="true">All</button>
+        <button type="button" data-cat="Clinical" aria-pressed="false">Clinical</button>
+        <button type="button" data-cat="Technical" aria-pressed="false">Technical</button>
+      </div>
+    </div>
+    <p class="result-line" id="result-line" role="status"></p>
+  </div>
+
+  <div id="sections"></div>
+
+  <div class="empty" id="empty">
+    <p>No tools match that search.</p>
+    <button type="button" id="reset">Show everything</button>
+  </div>
+</main>
+
+<footer>
+  <div class="wrap foot">
+    <div>
+      <h2>About PharmAlta</h2>
+      <p>Alberta pharmacist tools and links, made by Albertan pharmacists. Every live tool is open source — open it, use it, and check the code behind it.</p>
+      <p>These tools support professional judgment; they don't replace it. Verify doses, rules, and prices against current guidelines, product monographs, and Alberta references before acting.</p>
+      <p>Tool list checked December 8, 2026.</p>
+    </div>
+    <div class="foot-links">
+      <h2>On GitHub</h2>
+      <a href="https://github.com/mtkimmins/pharmalta" target="_blank" rel="noopener">PharmAlta repository</a>
+      <a href="https://github.com/mtkimmins" target="_blank" rel="noopener">All projects by mtkimmins</a>
+    </div>
+  </div>
+</footer>
+
+<script>
+/*
+  ── Adding a tool ──────────────────────────────────────────────────────────
+  Add one entry to TOOLS below and it appears on the page, in search, and in
+  the counts. Fields:
+    name     – display name
+    category – "Clinical" or "Technical"
+    status   – "live", "progress", or "planned"
+    desc     – one or two sentences
+    note     – optional small print (e.g. "Under development")
+    tool     – URL of the live tool (live tools only)
+    code     – URL of the GitHub repo or issue
+  ───────────────────────────────────────────────────────────────────────────
+*/
+var TOOLS = [
+  /* ── Live ── */
+  {
+    name: "Alberta Prescription Cost Estimator",
+    category: "Technical", status: "live",
+    desc: "Rough cost of a prescription fill in an Alberta community pharmacy — base price, both upcharges, and the dispensing fee, by days supply. Search the Alberta drug lists or enter a price by hand.",
+    tool: "https://mtkimmins.github.io/alberta-prescription-cost-estimator/",
+    code: "https://github.com/mtkimmins/alberta-prescription-cost-estimator"
+  },
+  {
+    name: "Pediatric Antibiotic Calculator",
+    category: "Clinical", status: "live",
+    desc: "Checks pediatric antibiotic prescribing in community practice against Albertan guidelines from bugsanddrugs.org.",
+    note: "Live, and still under development.",
+    tool: "https://mtkimmins.github.io/pediatric-antibiotic-calculator/",
+    code: "https://github.com/mtkimmins/pediatric-antibiotic-calculator"
+  },
+  {
+    name: "Pediatric Oral Analgesic Calculator",
+    category: "Clinical", status: "live",
+    desc: "Weight-based Tylenol and Advil dosing for infants and children — mg and mL ranges, a rounded mL dose, daily maximums, and ready-to-use SIG text.",
+    tool: "https://mtkimmins.github.io/pediatric-analgesic-calculator/",
+    code: "https://github.com/mtkimmins/pediatric-analgesic-calculator"
+  },
+
+  /* ── In progress ── */
+  { name: "NRT Calculator", category: "Clinical", status: "progress",
+    desc: "Nicotine replacement therapy dosing support." },
+  { name: "Insulin Calculator", category: "Clinical", status: "progress",
+    desc: "Insulin dosing support." },
+  { name: "Opioid Prescribing / OAT", category: "Clinical", status: "progress",
+    desc: "Opioid prescribing and opioid agonist therapy support." },
+  { name: "Asthma Action Plan", category: "Clinical", status: "progress",
+    desc: "Building a patient asthma action plan." },
+  { name: "Combantrin Bulk Dosing Calculator", category: "Clinical", status: "progress",
+    desc: "Bulk dosing calculations for Combantrin." },
+  { name: "Med-Readux", category: "Technical", status: "progress",
+    desc: "In development." },
+  { name: "Verbal Scratchpad", category: "Technical", status: "progress",
+    desc: "A scratchpad for taking verbal orders." },
+
+  /* ── Planned (open issues in mtkimmins/pharmalta) ── */
+  { name: "NACI Immunization Guidelines", category: "Clinical", status: "planned",
+    desc: "Quick access to NACI guidelines for immunizations.",
+    code: "https://github.com/mtkimmins/pharmalta/issues/1" },
+  { name: "Antidepressant Switches (BCGuidelines)", category: "Clinical", status: "planned",
+    desc: "Antidepressant switching guidance from BCGuidelines.ca.",
+    code: "https://github.com/mtkimmins/pharmalta/issues/2" },
+  { name: "Wet Signature Rules", category: "Technical", status: "planned",
+    desc: "When does a prescription need a wet signature?",
+    code: "https://github.com/mtkimmins/pharmalta/issues/3" },
+  { name: "Verbal Narcotic Rules", category: "Technical", status: "planned",
+    desc: "The rules for verbal narcotic orders.",
+    code: "https://github.com/mtkimmins/pharmalta/issues/4" },
+  { name: "Codeine Liquid Rules", category: "Technical", status: "planned",
+    desc: "The rules around codeine liquids.",
+    code: "https://github.com/mtkimmins/pharmalta/issues/5" },
+  { name: "Interval Prescriptions", category: "Technical", status: "planned",
+    desc: "Which prescriptions need a dispensing interval?",
+    code: "https://github.com/mtkimmins/pharmalta/issues/6" },
+  { name: "What Makes a Legal Rx?", category: "Technical", status: "planned",
+    desc: "Legal prescription requirements, gamified.",
+    code: "https://github.com/mtkimmins/pharmalta/issues/7" },
+  { name: "AHS Vaccine Bio Pages", category: "Clinical", status: "planned",
+    desc: "AHS biological pages for all vaccines, in one place.",
+    code: "https://github.com/mtkimmins/pharmalta/issues/8" },
+  { name: "Compounding Calculations", category: "Technical", status: "planned",
+    desc: "A review of common compounding calculations.",
+    code: "https://github.com/mtkimmins/pharmalta/issues/9" },
+  { name: "Probiotic Guide", category: "Clinical", status: "planned",
+    desc: "A guide to probiotic products and use.",
+    code: "https://github.com/mtkimmins/pharmalta/issues/10" },
+  { name: "Controlled Substances — When to Renew", category: "Technical", status: "planned",
+    desc: "When would you renew a controlled substance prescription?",
+    code: "https://github.com/mtkimmins/pharmalta/issues/11" },
+  { name: "UBC Mifepristone Resources", category: "Clinical", status: "planned",
+    desc: "Mifepristone resources from UBC.",
+    code: "https://github.com/mtkimmins/pharmalta/issues/12" }
+];
+
+var SECTIONS = [
+  { status: "live",     id: "live",        title: "Live tools",   blurb: "Open one and use it right now." },
+  { status: "progress", id: "in-progress", title: "In progress",  blurb: "Being built — not public yet." },
+  { status: "planned",  id: "planned",     title: "Planned",      blurb: "On the list. Each links to its GitHub issue." }
+];
+var BADGE = { live: "Live", progress: "In progress", planned: "Planned" };
+
+var state = { query: "", category: "all" };
+
+function esc(s) {
+  return String(s).replace(/[&<>"']/g, function (c) {
+    return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c];
+  });
+}
+
+var arrow = '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17 17 7M9 7h8v8"/></svg>';
+var codeIcon = '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m8 8-4 4 4 4M16 8l4 4-4 4"/></svg>';
+
+function card(t) {
+  var actions = "";
+  if (t.tool) actions += '<a class="btn primary" href="' + esc(t.tool) + '" target="_blank" rel="noopener">Open tool ' + arrow + "</a>";
+  if (t.code) actions += '<a class="btn" href="' + esc(t.code) + '" target="_blank" rel="noopener">' + codeIcon +
+    (t.status === "planned" ? "GitHub issue" : "View code") + "</a>";
+  return '<article class="card">' +
+    '<div class="card-top"><span class="badge ' + t.status + '">' + BADGE[t.status] + "</span>" +
+    '<span class="cat">' + esc(t.category) + "</span></div>" +
+    "<h3>" + esc(t.name) + "</h3>" +
+    "<p>" + esc(t.desc) + "</p>" +
+    (t.note ? '<p class="note">' + esc(t.note) + "</p>" : "") +
+    (actions ? '<div class="actions">' + actions + "</div>" : "") +
+    "</article>";
+}
+
+function matches(t) {
+  if (state.category !== "all" && t.category !== state.category) return false;
+  if (!state.query) return true;
+  var hay = (t.name + " " + t.desc + " " + t.category + " " + BADGE[t.status]).toLowerCase();
+  return state.query.toLowerCase().split(/\s+/).every(function (w) { return hay.indexOf(w) !== -1; });
+}
+
+function render() {
+  var visible = TOOLS.filter(matches);
+  var html = "";
+  SECTIONS.forEach(function (s) {
+    var items = visible.filter(function (t) { return t.status === s.status; });
+    if (!items.length) return;
+    html += '<section id="' + s.id + '"><div class="sec-head"><h2>' + s.title + "</h2><p>" + s.blurb + "</p></div>" +
+      '<div class="grid">' + items.map(card).join("") + "</div></section>";
+  });
+  document.getElementById("sections").innerHTML = html;
+  document.getElementById("empty").classList.toggle("show", visible.length === 0);
+
+  var line = document.getElementById("result-line");
+  if (state.query || state.category !== "all") {
+    line.innerHTML = "Showing <b>" + visible.length + "</b> of " + TOOLS.length + " tools" +
+      (state.category !== "all" ? " · " + esc(state.category) : "") +
+      (state.query ? " · “" + esc(state.query) + "”" : "");
+  } else {
+    line.innerHTML = "<b>" + TOOLS.length + "</b> tools — live, in progress, and planned.";
+  }
+}
+
+["live", "progress", "planned"].forEach(function (s) {
+  document.getElementById("count-" + s).textContent =
+    TOOLS.filter(function (t) { return t.status === s; }).length;
+});
+
+var searchInput = document.getElementById("search");
+var searchBox = document.getElementById("search-box");
+searchInput.addEventListener("input", function () {
+  state.query = searchInput.value.trim();
+  searchBox.classList.toggle("has-text", searchInput.value.length > 0);
+  render();
+});
+document.getElementById("clear-search").addEventListener("click", function () {
+  searchInput.value = ""; state.query = "";
+  searchBox.classList.remove("has-text");
+  render(); searchInput.focus();
+});
+
+var catButtons = document.querySelectorAll("[data-cat]");
+catButtons.forEach(function (btn) {
+  btn.addEventListener("click", function () {
+    state.category = btn.getAttribute("data-cat");
+    catButtons.forEach(function (b) { b.setAttribute("aria-pressed", String(b === btn)); });
+    render();
+  });
+});
+
+document.getElementById("reset").addEventListener("click", function () {
+  searchInput.value = ""; state.query = ""; state.category = "all";
+  searchBox.classList.remove("has-text");
+  catButtons.forEach(function (b) { b.setAttribute("aria-pressed", String(b.getAttribute("data-cat") === "all")); });
+  render();
+});
+
+render();
+</script>
+</body>
+</html>
